@@ -12,6 +12,12 @@ export const EXTRA_BONUS_RANGE = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 const MIN_LISTED_BONUS = EXTRA_BONUS_RANGE[0];
 const MAX_LISTED_BONUS = EXTRA_BONUS_RANGE[EXTRA_BONUS_RANGE.length - 1];
 
+/**
+ * Value of the extra's "skill" that rolls without a skill: only the dice and the extra's bonus (like a +0 skill).
+ * Not a name a skill would have, so it never matches one of the character's skills.
+ */
+export const EXTRA_WITHOUT_SKILL = "@none";
+
 const signed = (value: number) => (value < 0 ? "-" : "+").concat(Math.abs(value).toString());
 const normalize = (value: unknown) =>
     String(value ?? "")
@@ -206,7 +212,12 @@ export class ExtraItem extends StuntItem {
 
         const item = sheet?.item ?? sheetData.item;
         const actor = item?.actor ?? null;
-        const current = String(item?.system?.skill ?? "").trim();
+        const withoutSkill = this.isWithoutSkill(item?.system?.skill);
+        const current = withoutSkill ? "" : String(item?.system?.skill ?? "").trim();
+
+        // "No skill": the extra rolls only the dice and its bonus
+        sheetData.withoutSkillValue = EXTRA_WITHOUT_SKILL;
+        sheetData.withoutSkillSelected = withoutSkill;
 
         // Skills of the owning character; extras outside a character list the skills of every actor (like automation)
         let options: { value: string; label: string }[] = actor
@@ -306,6 +317,25 @@ export class ExtraItem extends StuntItem {
     }
 
     /**
+     * Whether the extra's "skill" is "No skill" (it rolls only the dice and its bonus)
+     */
+    static isWithoutSkill(skill) {
+        return String(skill ?? "").trim() === EXTRA_WITHOUT_SKILL;
+    }
+
+    /**
+     * What a roll without a skill uses in place of one: the character, and a +0 rank under the name "No skill"
+     */
+    static getWithoutSkillRoll(actor) {
+        return {
+            name: game.i18n.localize("FAx.Item.Extra.Roll.WithoutSkill"),
+            actor,
+            parent: actor,
+            system: { rank: 0 },
+        };
+    }
+
+    /**
      * What the character sheet shows for a rollable extra (null if the extra isn't linked to a skill)
      */
     static getRollInfo(extra) {
@@ -317,7 +347,8 @@ export class ExtraItem extends StuntItem {
 
         const actor = extra.actor ?? extra.parent;
         const bonus = Number(extra.system.bonus) || 0;
-        const skill = this.getLinkedSkill(actor, skillName);
+        const withoutSkill = this.isWithoutSkill(skillName);
+        const skill = withoutSkill ? undefined : this.getLinkedSkill(actor, skillName);
         const rank = skill ? Number(skill.system.rank) || 0 : 0;
         const fateCost = this.getFateCost(extra);
 
@@ -329,7 +360,9 @@ export class ExtraItem extends StuntItem {
         const costLabel = fateCost ? game.i18n.format("FAx.Item.Extra.Roll.Cost", { cost: fateCost }) : "";
 
         const title = [
-            game.i18n.format("FAx.Item.Extra.Roll.Title", { skill: skill?.name ?? skillName }),
+            withoutSkill
+                ? game.i18n.localize("FAx.Item.Extra.Roll.TitleWithoutSkill")
+                : game.i18n.format("FAx.Item.Extra.Roll.Title", { skill: skill?.name ?? skillName }),
             skill ? `(${signed(rank)})` : "",
             bonusLabel,
             costLabel,
@@ -338,8 +371,9 @@ export class ExtraItem extends StuntItem {
             .join(" ");
 
         return {
-            skill: skill?.name ?? skillName,
-            found: !!skill,
+            skill: withoutSkill ? game.i18n.localize("FAx.Item.Extra.Roll.WithoutSkill") : skill?.name ?? skillName,
+            found: withoutSkill || !!skill,
+            withoutSkill,
             rank: signed(rank),
             bonus: bonusLabel,
             isPenalty: bonus < 0,
@@ -520,7 +554,8 @@ export class ExtraItem extends StuntItem {
     static _rolling = new Set<string>();
 
     /**
-     * Rolls the skill linked to an extra, adding the extra's bonus (or penalty) and spending its fate point cost
+     * Rolls the skill linked to an extra, adding the extra's bonus (or penalty) and spending its fate point cost.
+     * Without a skill ("No skill"), only the dice and the extra's bonus are rolled.
      */
     static async rollExtra(sheet, extra, event) {
         const skillName = String(extra.system.skill ?? "").trim();
@@ -529,7 +564,15 @@ export class ExtraItem extends StuntItem {
             return;
         }
 
-        const skill = this.getLinkedSkill(sheet.actor, skillName);
+        const withoutSkill = this.isWithoutSkill(skillName);
+        const skill = withoutSkill
+            ? this.getWithoutSkillRoll(sheet.actor)
+            : this.getLinkedSkill(sheet.actor, skillName);
+
+        // A roll without a skill is never a magic roll (shift-click), since there's no magic skill behind it
+        if (withoutSkill) {
+            event = { shiftKey: false };
+        }
 
         if (!skill) {
             const escape = foundry.utils.escapeHTML;

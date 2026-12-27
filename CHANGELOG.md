@@ -2,6 +2,13 @@
 
 ## FateX Continued
 
+### 2.0.6
+**Extras rolled without a skill**
+* The extra's "Linked skill" list has a new option, "No skill (roll the dice and the bonus only)": the extra rolls only the dice (4dF, or 2d6 in the 2d6 roll mode) and its own bonus or penalty, like a +0 skill. It works on characters without any skills.
+* The character sheet shows "No skill" with the bonus and the cost (no rank). The chat card's headline reads "No skill +0", with the extra, its bonus, cost and description below as usual; +2 and rerolls work the same.
+* Fate point cost, powers and the description in the card work the same way. Shift-click doesn't make it a magic roll, since there's no magic skill behind it.
+* Stored as `@none` in the extra's `system.skill`; extras linked to a skill, or to none, are unchanged.
+
 ### 2.0.5
 **Powers: extras grouped as stunts**
 * Extras can be grouped into a power: the power is an extra, and the other extras of the group are its stunts, listed under it on the Extras tab. A power's headline shows how many stunts it has, and collapsing it hides its description and its stunts.

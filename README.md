@@ -62,6 +62,18 @@ A perícia é guardada pelo nome (como nas automações de perícias), então o 
 tenha uma perícia com esse nome. Se o personagem não tiver, a ficha avisa ("não existe nesta ficha") e o clique não
 rola.
 
+### Sem perícia
+
+Em **Perícia ligada**, a opção **Sem perícia (rola só os dados e o bônus)** faz o extra rolar sem nenhuma perícia: só
+os dados (4dF, ou 2d6 no modo 2d6) e o bônus ou penalidade do extra — como uma perícia de nível +0. Funciona até em
+personagens sem perícias.
+
+- Na ficha, a linha do extra mostra "Sem perícia", o bônus e o custo, sem nível.
+- A carta no chat mostra "Sem perícia +0" no título, e embaixo o extra, o bônus, o custo e a descrição, como sempre.
+  O +2 e o rolar de novo funcionam igual.
+- Custo em pontos de destino, poderes e descrição na rolagem valem do mesmo jeito.
+- Shift não rola os dados mágicos aqui, já que não há uma perícia mágica por trás.
+
 ## Poderes: extras agrupados como façanhas
 
 Vários extras podem ser agrupados num **poder**: o poder é um extra, e cada extra do grupo vira uma **façanha** dele,

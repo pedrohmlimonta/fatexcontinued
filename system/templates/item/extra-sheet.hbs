@@ -45,6 +45,7 @@
     <label>
         <select class="fatex-extra-skill-select" name="system.skill">
             <option value="">{{localize "FAx.Item.Extra.NoSkill"}}</option>
+            <option value="{{withoutSkillValue}}"{{#if withoutSkillSelected}} selected="selected"{{/if}}>{{localize "FAx.Item.Extra.WithoutSkill"}}</option>
             {{#each skillOptions as |option|}}
                 <option value="{{option.value}}"{{#if option.selected}} selected="selected"{{/if}}>{{option.label}}</option>
             {{/each}}

@@ -36,8 +36,10 @@
             title="{{extra.rollInfo.title}}"
         >
             <i class="fatex-extra-roll__icon fas fa-dice"></i>
-            <span class="fatex-extra-roll__skill">{{extra.rollInfo.skill}}</span>
-            {{#if extra.rollInfo.found}}
+            <span class="fatex-extra-roll__skill{{#if extra.rollInfo.withoutSkill}} fatex-extra-roll__skill--none{{/if}}">{{extra.rollInfo.skill}}</span>
+            {{#if extra.rollInfo.withoutSkill}}
+                {{!-- Without a skill there is no rank: only the dice and the bonus --}}
+            {{else if extra.rollInfo.found}}
                 <span class="fatex-extra-roll__rank">{{extra.rollInfo.rank}}</span>
             {{else}}
                 <span class="fatex-extra-roll__missing">{{localize "FAx.Item.Extra.Roll.Missing"}}</span>

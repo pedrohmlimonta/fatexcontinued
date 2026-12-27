@@ -46,6 +46,11 @@
         font-weight: 900;
     }
 
+    // "No skill": only the dice and the extra's bonus are rolled
+    &__skill--none {
+        font-style: italic;
+    }
+
     &__bonus,
     &__missing {
         font-weight: normal;
